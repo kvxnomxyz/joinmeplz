@@ -1,0 +1,20 @@
+name: Build
+on: [push, pull_request]
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test sessions and inference routing
+        run: python tests/test_sessions.py
+      - name: Compile desktop Python
+        run: python -m compileall -q source setup_local.py
+      - name: Build private game server
+        run: python setup_local.py --backend-only
